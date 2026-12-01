@@ -12,11 +12,15 @@ public class GradeService {
         this.grades = grades;
     }
 
-    public Grade addGrade(String studentId, String courseId, int value, LocalDate date) {
+    public Grade addGrade(String teacherId, String studentId, String courseId, int value, LocalDate date) {
         Student s = students.findById(studentId)
                 .orElseThrow(() -> new EntityNotFoundException("Студент не найден: " + studentId));
         Course c = courses.findById(courseId)
                 .orElseThrow(() -> new EntityNotFoundException("Курс не найден: " + courseId));
+        if (!c.isTaughtBy(teacherId))
+            throw new AccessDeniedException("Преподаватель " + teacherId + " не ведёт курс " + courseId);
+        if (!c.isEnrolled(s))
+            throw new NotEnrolledException("Студент не записан на курс: " + courseId);
         if (grades.findAll().stream()
                 .anyMatch(g -> g.getStudent().getId().equals(studentId) && g.getCourse().getId().equals(courseId)))
             throw new DuplicateEntityException("Оценка для этого курса уже существует");

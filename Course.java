@@ -1,8 +1,12 @@
+import java.util.ArrayList;
+import java.util.List;
+
 public abstract class Course {
     private final String id;
     private String name;
     private Teacher teacher;
     private int credits;
+    private final List<Student> students = new ArrayList<>();
 
     protected Course(String id, String name, Teacher teacher, int credits) {
         if (id == null || id.isBlank() || name == null || name.isBlank())
@@ -45,6 +49,25 @@ public abstract class Course {
         if (credits <= 0)
             throw new IllegalArgumentException("Кредиты должны быть положительными");
         this.credits = credits;
+    }
+
+    public List<Student> getStudents() {
+        return List.copyOf(students);
+    }
+
+    public boolean isEnrolled(Student student) {
+        return students.contains(student);
+    }
+
+    public void enroll(Student student) {
+        if (student == null)
+            throw new IllegalArgumentException("Студент обязателен");
+        if (!students.contains(student))
+            students.add(student);
+    }
+
+    public boolean isTaughtBy(String teacherId) {
+        return teacher != null && teacher.getId().equals(teacherId);
     }
 
     public abstract String getCourseType();

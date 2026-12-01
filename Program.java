@@ -23,16 +23,20 @@ public class Program {
         courses.save(mandatory);
         courses.save(elective);
         GradeService service = new GradeService(students, courses, grades);
-        service.addGrade("S1", "C1", 5, LocalDate.now());
-        service.addGrade("S1", "C2", 4, LocalDate.now());
-        service.addGrade("S2", "C1", 4, LocalDate.now());
+        EnrollmentService enrollment = new EnrollmentService(students, courses);
+        enrollment.enroll("S1", "C1");
+        enrollment.enroll("S1", "C2");
+        enrollment.enroll("S2", "C1");
+        service.addGrade("T1", "S1", "C1", 5, LocalDate.now());
+        service.addGrade("T1", "S1", "C2", 4, LocalDate.now());
+        service.addGrade("T1", "S2", "C1", 4, LocalDate.now());
         System.out.println("Кафедра: " + department);
         System.out.println("Преподаватели: " + department.getTeachers());
         System.out.println("Курсы: " + department.getCourses());
         System.out.println("Группа: " + group + "; студенты: " + group.getStudents());
         System.out.println("Оценки: " + grades.findAll());
         System.out.printf("Средний балл Анны: %.2f%n",
-                new GpaCalculator().calculate(service.getGradesForStudent("S1")));
+                new GpaService(students, grades, new GpaCalculator()).calculateGpa("S1"));
         System.out.println(new CourseStatisticsService(courses, grades).getStatistics("C1"));
     }
 }
